@@ -5,7 +5,7 @@ export interface CustomRadarFeature {
   readonly outputSpec: string;
 }
 
-export interface ProvenPipeline {
+export interface ExamplePipeline {
   readonly category: string;
   readonly title: string;
   readonly description: string;
@@ -44,24 +44,25 @@ export const CUSTOM_RADAR_FEATURES: readonly CustomRadarFeature[] = [
   },
 ];
 
-export const PROVEN_PIPELINES: readonly ProvenPipeline[] = [
+/** Example designs, not client work. Keep the wording conditional until a real run exists. */
+export const EXAMPLE_PIPELINES: readonly ExamplePipeline[] = [
   {
     category: "MUNICIPAL PROCUREMENT",
     title: "Sub-$100k RFP Crawler",
     description:
-      "Monitors 22 Ontario municipality portals; filters out union-only bids and pushes matching trade RFPs to Slack.",
+      "Would check Ontario municipal portals, filter out union-only bids, and push matching trade RFPs to Slack.",
   },
   {
     category: "PRIVATE EQUITY & M&A",
     title: "Receivership & Asset Radar",
     description:
-      "Scrapes bankruptcy trustee notices and court files at 06:00 AM; calculates asset-to-debt ratio before auction.",
+      "Would collect bankruptcy trustee notices and court files each morning and calculate the asset-to-debt ratio before auction.",
   },
   {
     category: "REGULATORY & COMPLIANCE",
     title: "Zoning Variance Tracker",
     description:
-      "Detects new Committee of Adjustment filings within 500m of client commercial assets with zero manual oversight.",
+      "Would flag new Committee of Adjustment filings within 500m of an owner's commercial properties.",
   },
 ];
 
@@ -77,12 +78,12 @@ export const DISCOVERY_VECTORS: readonly DiscoveryVector[] = [
   },
   {
     tag: "REPOSITORY · SCHEMAS",
-    badge: "34 VERIFIED",
+    badge: "34 ENTRIES",
     title: "The Skill Corner Systems Library",
     description:
       "Open reference architectures for AI receptionists, 2-way scheduling, and autonomous workflow engines.",
     href: "/library",
-    cta: "Browse 34 Blueprints",
+    cta: "Browse 34 Entries",
   },
   {
     tag: "SECTORS · MATRICES",

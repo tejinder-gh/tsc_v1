@@ -175,9 +175,9 @@ export function CommandPalette() {
         id: "pub-founder",
         category: "BRIEFING",
         title: "Tech Founder Briefing",
-        description: "Actionable AI and engineering shifts for CTOs and technical operators",
+        description: "Planned briefing on AI and engineering shifts, with sample issues",
         href: "/newsletters/tech-founder-briefing",
-        badge: "WEEKLY",
+        badge: "PLANNED",
         icon: BookOpen,
       },
       {

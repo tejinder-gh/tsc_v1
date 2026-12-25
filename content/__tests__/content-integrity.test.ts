@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUSTOM_RADAR_FEATURES, DISCOVERY_VECTORS, PROVEN_PIPELINES } from "../briefings";
+import { CUSTOM_RADAR_FEATURES, DISCOVERY_VECTORS, EXAMPLE_PIPELINES } from "../briefings";
 import { digitalServices } from "../digital-services";
 import { industries } from "../industries";
 import { PRINCIPLES } from "../principles";
@@ -129,10 +129,10 @@ describe("Content Slug and Reference Integrity", () => {
       }
     });
 
-    it("has 3 valid proven client pipeline architectures", () => {
-      expect(PROVEN_PIPELINES).toHaveLength(3);
+    it("has 3 valid example pipeline designs", () => {
+      expect(EXAMPLE_PIPELINES).toHaveLength(3);
 
-      for (const pipeline of PROVEN_PIPELINES) {
+      for (const pipeline of EXAMPLE_PIPELINES) {
         expect(pipeline.category.length).toBeGreaterThan(0);
         expect(pipeline.title.length).toBeGreaterThan(0);
         expect(pipeline.description.length).toBeGreaterThan(0);

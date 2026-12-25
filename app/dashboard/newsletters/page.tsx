@@ -9,7 +9,6 @@ export const metadata = {
 export default function DashboardNewslettersPage() {
   const newsletters = getAllNewsletters();
 
-  const totalSubscribers = newsletters.reduce((acc, n) => acc + n.subscriberCount, 0);
   const totalIssues = newsletters.reduce((acc, n) => acc + n.issues.length, 0);
 
   return (
@@ -35,19 +34,19 @@ export default function DashboardNewslettersPage() {
             <Newspaper className="w-4 h-4 text-[var(--tsc-ink)]" />
           </div>
           <p className="text-2xl font-bold text-slate-900 tabular-nums">{newsletters.length}</p>
-          <span className="text-xs text-slate-400">Active automated radars</span>
+          <span className="text-xs text-slate-400">Planned, none sent yet</span>
         </div>
 
         <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-2xs">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">
-              Total Subscribers (Sample)
+              Total Subscribers
             </span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
-          <p className="text-2xl font-bold text-slate-900 tabular-nums">{totalSubscribers}</p>
+          <p className="text-2xl font-bold text-slate-900">Not measured</p>
           <span className="text-xs text-amber-600 font-medium">
-            Sample telemetry · DB unapplied
+            Sign-ups go to the lead webhook and are not counted here
           </span>
         </div>
 
@@ -63,7 +62,7 @@ export default function DashboardNewslettersPage() {
 
       {/* Publications List */}
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Active Publications</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Planned Publications</h2>
 
         <div className="grid grid-cols-1 gap-4">
           {newsletters.map((newsletter) => {
@@ -97,8 +96,10 @@ export default function DashboardNewslettersPage() {
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-2">
                     <span className="flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5 text-slate-400" />
-                      <strong className="text-slate-700">{newsletter.subscriberCount}</strong>{" "}
-                      subscribers (Sample)
+                      Subscribers:{" "}
+                      <strong className="text-slate-700">
+                        {newsletter.subscriberCount ?? "not measured"}
+                      </strong>
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1.5">

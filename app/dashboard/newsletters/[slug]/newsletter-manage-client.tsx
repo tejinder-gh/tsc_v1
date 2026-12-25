@@ -189,7 +189,9 @@ export function NewsletterManageClient({ newsletter }: { newsletter: Newsletter 
                   <p className="text-[11px] text-slate-400">
                     {issue.publishedAt
                       ? `Published ${new Date(issue.publishedAt).toLocaleDateString()}`
-                      : "In Review"}
+                      : issue.isSample
+                        ? "Sample, never sent"
+                        : "In Review"}
                   </p>
                 </button>
               );

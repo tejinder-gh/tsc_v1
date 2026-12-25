@@ -1,13 +1,18 @@
 import type { Newsletter } from "../domain/types";
 
+/**
+ * These are PLANNED briefings. No code in this repo collects sources, compiles issues, or
+ * sends them, and nothing has been sent. Every issue below is a sample.
+ * Do not add subscriber counts, publish dates, or "verified" wording until they are measured.
+ */
 export const CANONICAL_NEWSLETTERS: readonly Newsletter[] = [
   {
     id: "tech-founder-briefing",
     slug: "tech-founder-briefing",
     name: "Tech Founder Briefing",
-    tagline: "Actionable AI & engineering shifts, distilled weekly.",
+    tagline: "Planned weekly briefing on practical AI and engineering shifts.",
     description:
-      "A curated weekly briefing highlighting practical agent architectures, model breakthroughs, and production engineering playbooks. Delivered every Monday morning.",
+      "A planned weekly briefing on practical agent architectures, model releases, and production engineering playbooks. It is not being sent yet. You can read sample issues and register your interest.",
     topic: "Applied AI, Agent Architectures & Technical Entrepreneurship",
     audience: "Technical founders, CTOs, engineering leads, and software operators",
     categories: ["ai", "engineering", "startups"],
@@ -24,11 +29,8 @@ export const CANONICAL_NEWSLETTERS: readonly Newsletter[] = [
       "Production post-mortems",
       "GitHub trending autonomous systems",
     ],
-    status: "active",
+    status: "draft",
     visibility: "public",
-    subscriberCount: 142,
-    lastPublishedAt: "2026-09-15T12:00:00Z",
-    nextScheduledAt: "2026-09-29T11:00:00Z",
     sampleIssueSnippet:
       "How to design deterministic agent harness layers that prevent hallucination in production workflows without sacrificing speed.",
     issues: [
@@ -39,30 +41,26 @@ export const CANONICAL_NEWSLETTERS: readonly Newsletter[] = [
         title: "Production Agent Harnesses & In-Memory RAG: What Changed in Q3",
         slug: "production-agent-harnesses-q3",
         summary:
-          "Why top engineering teams are ditching fragile multi-agent frameworks in favor of constrained state machines, deterministic ranking, and strict token-budget limits.",
+          "The case for constrained state machines, deterministic ranking, and strict token-budget limits over open-ended multi-agent frameworks.",
         keyTakeaways: [
-          "State machines outperform free-form loop orchestrators in predictability by 40%",
-          "In-memory deterministic ranking beats external vector search for small-to-medium enterprise catalogs",
-          "Hard input allowlisting remains the #1 defense against prompt injection in tool-calling agents",
+          "State machines are easier to predict and test than free-form loop orchestrators",
+          "In-memory deterministic ranking can replace external vector search for small catalogs",
+          "Hard input allowlisting is a strong first defense against prompt injection in tool-calling agents",
         ],
         contentMarkdown: `## The Shift Toward Constrained Determinism
 
-Over the past quarter, the consensus among engineers shipping autonomous systems to commercial clients has fundamentally shifted. Early enthusiasm for general-purpose autonomous agent frameworks has been tempered by the reality of non-deterministic failure modes in production.
+General-purpose autonomous agent frameworks are quick to start with, but they can fail in ways that are hard to predict. This sample issue looks at simpler, more constrained designs.
 
 ### 1. State Machines over Open-Ended Autonomy
 Rather than permitting agents to execute unrestricted tool selection loops, robust architectures enforce finite-state transitions. Each phase (Ingest -> Validate -> Plan -> Execute -> Audit) must satisfy explicit invariants before state mutations occur.
 
 ### 2. In-Memory Catalog Ranking
-For datasets under 50,000 items, external vector databases add network latency, operational overhead, and index synchronization bugs. In-memory deterministic scoring—evaluating exact intent matches, category hierarchies, and hard constraints—delivers sub-millisecond query latency with zero external failure points.
+For small datasets, an external vector database adds network latency, operational overhead, and an index to keep in sync. In-memory deterministic scoring—evaluating exact intent matches, category hierarchies, and hard constraints—keeps lookups local and removes that extra point of failure.
 
 ### 3. Verification Gates as First-Class Citizens
 Every LLM generation step should be guarded by a strict schema validator. If an output fails schema validation, the system drops to a deterministic fallback rather than retrying blindly.`,
         generatedBy: "ai",
-        status: "published",
-        publishedAt: "2026-09-15T12:00:00Z",
-        deliveredAt: "2026-09-15T12:05:00Z",
-        sourceItemCount: 18,
-        curatorNotes: "Approved by lead architect after technical validation.",
+        status: "draft",
         isSample: true,
       },
       {
@@ -85,11 +83,7 @@ When background workers and relay services interact with core databases, traditi
 ### Principle of Least Privilege for Agents
 Headless agents should never hold broad table permissions. By defining dedicated Postgres roles with scoped execution grants on security-definer procedures, the database engine itself enforces the security boundary regardless of LLM output.`,
         generatedBy: "ai",
-        status: "published",
-        publishedAt: "2026-09-22T12:00:00Z",
-        deliveredAt: "2026-09-22T12:04:00Z",
-        sourceItemCount: 12,
-        curatorNotes: "Editorial review complete.",
+        status: "draft",
         isSample: true,
       },
     ],
@@ -98,9 +92,9 @@ Headless agents should never hold broad table permissions. By defining dedicated
     id: "ontario-opportunity-monitor",
     slug: "ontario-opportunity-monitor",
     name: "Ontario Opportunity Monitor",
-    tagline: "Daily deal radar for Ontario businesses, distressed assets, and auctions.",
+    tagline: "Planned daily deal radar for Ontario businesses, distressed assets, and auctions.",
     description:
-      "Monitors fragmented Ontario deal registries, commercial property auctions, and bankruptcy trustees every morning at 7:00 AM, publishing a ranked daily shortlist based on acquisition parameters.",
+      "A planned daily shortlist of Ontario businesses for sale, commercial property auctions, and bankruptcy notices. It is not being sent yet. You can read a sample issue and register your interest.",
     topic: "Business Acquisitions, Commercial Assets & Ontario Dealflow",
     audience: "Business buyers, acquisition entrepreneurs, search funds, and local investors",
     categories: ["acquisitions", "investing", "business"],
@@ -117,47 +111,40 @@ Headless agents should never hold broad table permissions. By defining dedicated
       "Municipal surplus auctions",
       "Commercial real estate listings",
     ],
-    status: "active",
+    status: "draft",
     visibility: "public",
-    subscriberCount: 89,
-    lastPublishedAt: "2026-09-22T11:00:00Z",
-    nextScheduledAt: "2026-09-23T11:00:00Z",
     sampleIssueSnippet:
-      "Today's radar: A 28-year established HVAC contractor in London, ON looking for ownership transition, plus 3 municipal equipment auctions.",
+      "Sample format: a business looking for a new owner, plus equipment auctions. The listings are invented.",
     issues: [
       {
         id: "oom-001",
         newsletterSlug: "ontario-opportunity-monitor",
         issueNumber: 1,
-        title: "Daily Radar: 3 Operating Businesses in Southwestern Ontario",
+        title: "Sample Radar: Two Businesses and an Equipment Auction",
         slug: "daily-radar-southwestern-ontario",
         summary:
-          "Key highlights: Established plumbing contractor in Kitchener-Waterloo, specialty bakery in Guelph, and municipal equipment auction in Hamilton.",
+          "A made-up issue that shows the planned format: two businesses for sale and one equipment auction. None of these listings are real.",
         keyTakeaways: [
-          "Plumbing contractor: C$1.2M revenue, owner retiring, clean book of commercial service contracts",
-          "Specialty bakery: Turnkey location with equipment included, lease transferable",
-          "Hamilton municipal auction: 14 light commercial service vehicles listed with reserve prices",
+          "Example listing: plumbing contractor, owner retiring, commercial service contracts",
+          "Example listing: specialty bakery, equipment included, transferable lease",
+          "Example listing: municipal auction of light commercial service vehicles",
         ],
-        contentMarkdown: `## Daily Deal Digest — Ontario Region
+        contentMarkdown: `## Sample Deal Digest — Ontario Region
 
-Our automated ingestion engine scanned 14 registries this morning at 07:00 ET. Here are today's verified opportunities:
+This is a sample to show the layout. The listings below are invented and are not for sale.
 
-### 1. Established Commercial Plumbing Contractor (Kitchener-Waterloo)
+### 1. Example: Commercial Plumbing Contractor
 - **Status**: Owner retirement transition
-- **Revenue**: ~C$1.2M ARR (80% recurring maintenance contracts with property managers)
-- **Staff**: 4 licensed journeymen, 2 apprentices
-- **Source**: Industry broker filing (verified)
+- **Revenue**: The listed figure would appear here
+- **Staff**: Team size and licences would appear here
+- **Source**: A link to the original listing would appear here
 
-### 2. Commercial Fleet Surplus (City of Hamilton)
-- **Items**: 14 Ford Transit 250 service vans (2020-2023)
-- **Auction Date**: Thursday, October 1, 2026
-- **Terms**: Verified clear title, public inspection open Wednesday`,
+### 2. Example: Commercial Fleet Surplus
+- **Items**: Light commercial service vans
+- **Auction Date**: The date from the auction notice would appear here
+- **Terms**: Title and inspection details from the notice would appear here`,
         generatedBy: "hybrid",
-        status: "published",
-        publishedAt: "2026-09-22T11:00:00Z",
-        deliveredAt: "2026-09-22T11:05:00Z",
-        sourceItemCount: 24,
-        curatorNotes: "Verified broker filings manually before distribution.",
+        status: "draft",
         isSample: true,
       },
     ],
@@ -166,9 +153,9 @@ Our automated ingestion engine scanned 14 registries this morning at 07:00 ET. H
     id: "tender-brief",
     slug: "tender-brief",
     name: "Tender Brief: Ontario Municipal RFPs",
-    tagline: "Curated municipal & provincial procurement opportunities for SMBs.",
+    tagline: "Planned weekly digest of municipal and provincial tenders for small businesses.",
     description:
-      "A weekly digest matching open government tenders and public sector RFPs to independent businesses, contractors, and technology service providers across Ontario.",
+      "A planned weekly digest of open government tenders and public sector RFPs for independent businesses, contractors, and technology service providers across Ontario. It is not being sent yet. You can read a sample issue and register your interest.",
     topic: "Government Procurement & Public Tenders",
     audience: "Contractors, digital agencies, IT consultancies, and facilities operators",
     categories: ["procurement", "contracts", "government"],
@@ -185,45 +172,38 @@ Our automated ingestion engine scanned 14 registries this morning at 07:00 ET. H
       "City of Toronto procurement bulletin",
       "Metrolinx vendor notices",
     ],
-    status: "active",
+    status: "draft",
     visibility: "public",
-    subscriberCount: 64,
-    lastPublishedAt: "2026-09-20T14:00:00Z",
-    nextScheduledAt: "2026-09-27T14:00:00Z",
     sampleIssueSnippet:
-      "This week: 4 small-business friendly digital transformation contracts under C$100k requiring local presence in GTA.",
+      "Sample format: a short list of small-business friendly public tenders. The tenders are invented.",
     issues: [
       {
         id: "tb-001",
         newsletterSlug: "tender-brief",
         issueNumber: 1,
-        title: "Weekly Brief: Digital Transformation & Web Accessibility RFPs",
+        title: "Sample Brief: Digital Transformation & Web Accessibility RFPs",
         slug: "digital-transformation-rfps",
         summary:
-          "Four low-barrier municipal tenders for web redesign, accessibility compliance (AODA), and CRM integration in the Greater Toronto Area.",
+          "A made-up issue that shows the planned format: municipal tenders for accessibility, phone systems, and intake forms. None of these tenders are real.",
         keyTakeaways: [
-          "Town of Halton Hills: AODA compliance audit for municipal web portal (Deadline: Oct 12)",
-          "City of Markham: Cloud VoIP migration and interactive voice response configuration",
-          "Durham Region: Automated intake form workflows for community housing program",
+          "Example tender: accessibility (AODA) audit of a town's web portal",
+          "Example tender: cloud phone system move and call menu setup for a city",
+          "Example tender: online intake forms for a regional housing program",
         ],
-        contentMarkdown: `## Ontario Public Sector RFP Shortlist
+        contentMarkdown: `## Sample Ontario Public Sector RFP Shortlist
 
-We filtered 132 raw notices down to 4 high-relevance bids suitable for independent technology firms and consultancies:
+This is a sample to show the layout. The tenders below are invented and are not open for bids.
 
-### 1. Town of Halton Hills — AODA Compliance Audit
+### 1. Example Town: AODA Compliance Audit
 - **Scope**: WCAG 2.1 AA audit of external web properties and staff training
-- **Submission Deadline**: October 12, 2026 at 2:00 PM EST
+- **Submission Deadline**: The closing date from the notice would appear here
 - **Format**: Electronic bid submission
 
-### 2. City of Markham — Interactive Reception & Intake Voice Automation
+### 2. Example City: Reception & Intake Phone System
 - **Scope**: Configuration of cloud-based telephony and intake scheduling
-- **Submission Deadline**: October 18, 2026`,
+- **Submission Deadline**: The closing date from the notice would appear here`,
         generatedBy: "hybrid",
-        status: "published",
-        publishedAt: "2026-09-20T14:00:00Z",
-        deliveredAt: "2026-09-20T14:04:00Z",
-        sourceItemCount: 14,
-        curatorNotes: "Filtered for sub-$150k contracts with no prior tier-1 vendor lock-in.",
+        status: "draft",
         isSample: true,
       },
     ],

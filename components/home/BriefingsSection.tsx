@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clock,
   Loader2,
   Send,
   Terminal,
@@ -15,6 +14,7 @@ import { useId, useState } from "react";
 import { SectionLabel } from "@/components/ui/editorial";
 import { DISCOVERY_VECTORS } from "@/content/briefings";
 import { CANONICAL_NEWSLETTERS } from "@/features/newsletters/data/newsletters";
+import { interestMessage, registerInterest } from "@/features/newsletters/domain/register-interest";
 
 type ActiveTab = "tech-founder-briefing" | "ontario-opportunity-monitor" | "tender-brief";
 
@@ -29,7 +29,7 @@ export function BriefingsSection() {
   const [subscribeAll, setSubscribeAll] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [subscribedPubName, setSubscribedPubName] = useState("");
+  const [success, setSuccess] = useState({ title: "", body: "" });
 
   const formId = useId();
 
@@ -57,65 +57,30 @@ export function BriefingsSection() {
     setStatus("loading");
     setErrorMessage("");
 
-    try {
-      const primarySlug = activeTab;
-      const res = await fetch("/api/newsletter/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          newsletterSlug: primarySlug,
-          sourceContext: `home-briefings-section:${activeTab}`,
-          botField,
-        }),
-      });
+    const slugs = subscribeAll
+      ? [activeTab, ...CANONICAL_NEWSLETTERS.map((n) => n.slug).filter((s) => s !== activeTab)]
+      : [activeTab];
+    const result = await registerInterest({
+      email,
+      slugs,
+      sourceContext: `home-briefings-section:${subscribeAll ? "multi-subscribe" : activeTab}`,
+      botField,
+    });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Subscription request failed.");
-      }
-
-      // If user chose "all publications", subscribe them to remaining publications
-      if (subscribeAll) {
-        const remainingSlugs = CANONICAL_NEWSLETTERS.map((n) => n.slug).filter(
-          (s) => s !== primarySlug,
-        );
-        for (const remSlug of remainingSlugs) {
-          try {
-            await fetch("/api/newsletter/subscribe", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                email,
-                newsletterSlug: remSlug,
-                sourceContext: `home-briefings-section:multi-subscribe`,
-                botField,
-              }),
-            });
-          } catch {
-            // Non-critical secondary enrollments continue silently
-          }
-        }
-      }
-
-      setSubscribedPubName(
-        subscribeAll
-          ? "All Executive Briefings & Radars"
-          : activeNewsletter?.name || "The Skill Corner Briefing",
-      );
-      setStatus("success");
-    } catch (err: unknown) {
+    if (result.registered.length === 0) {
       setStatus("error");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      );
+      setErrorMessage(result.error ?? "Something went wrong. Please try again.");
+      return;
     }
-  };
 
-  const totalSubscribers = CANONICAL_NEWSLETTERS.reduce(
-    (sum, n) => sum + (n.subscriberCount || 0),
-    0,
-  );
+    setSuccess(
+      interestMessage(
+        result,
+        (slug) => CANONICAL_NEWSLETTERS.find((n) => n.slug === slug)?.name ?? slug,
+      ),
+    );
+    setStatus("success");
+  };
 
   return (
     <section
@@ -134,11 +99,11 @@ export function BriefingsSection() {
             <SectionLabel>05 / EXECUTIVE BRIEFINGS &middot; MARKET RADARS</SectionLabel>
           </div>
           <div className="flex items-center gap-3 font-mono text-xs text-[var(--tsc-muted)] tracking-wider uppercase">
-            <span>3 Canonical Radars</span>
+            <span>3 Planned Briefings</span>
             <span className="text-[var(--tsc-line)]">&middot;</span>
-            <span>14 Monitored Registries</span>
+            <span>Sample Issues</span>
             <span className="text-[var(--tsc-line)]">&middot;</span>
-            <span className="text-[var(--tsc-action)] font-semibold">100% Signal</span>
+            <span className="text-[var(--tsc-action)] font-semibold">Not Yet Publishing</span>
           </div>
         </div>
 
@@ -154,9 +119,9 @@ export function BriefingsSection() {
               distilled for operators.
             </h2>
             <p className="text-base sm:text-lg text-[var(--tsc-muted)] leading-relaxed max-w-2xl">
-              We run automated ingestion and synthesis pipelines across public filings, model
-              releases, and commercial registries. Read our free dispatches below, subscribe
-              directly, or commission a private monitoring pipeline for your company.
+              We are planning three briefings on applied AI, Ontario deals, and public tenders. Read
+              the sample issues below, register your interest, or talk to us about a private
+              monitoring pipeline for your company.
             </p>
           </div>
 
@@ -164,14 +129,11 @@ export function BriefingsSection() {
             <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-[4px] bg-white border border-[var(--tsc-line)] text-xs font-mono text-[var(--tsc-ink)] shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--tsc-action)]" />
               <span>
-                Verified Readership:{" "}
-                <strong className="text-[var(--tsc-action)] font-semibold">
-                  {totalSubscribers}+ Operators
-                </strong>
+                Status: <strong className="text-[var(--tsc-action)] font-semibold">Planned</strong>
               </span>
             </div>
             <p className="text-[11px] font-mono text-[var(--tsc-muted)]">
-              Senior engineers &middot; Business buyers &middot; Municipal contractors
+              For senior engineers &middot; Business buyers &middot; Municipal contractors
             </p>
             <div className="pt-1">
               <Link
@@ -217,7 +179,7 @@ export function BriefingsSection() {
                   [01 &middot; APPLIED AI]
                 </span>
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-action)]/10 text-[var(--tsc-action)] font-semibold uppercase">
-                  WEEKLY &middot; MON 11:00
+                  PLANNED &middot; WEEKLY
                 </span>
               </div>
               <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -250,7 +212,7 @@ export function BriefingsSection() {
                   [02 &middot; DEAL RADAR]
                 </span>
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-[var(--tsc-ink)] font-semibold uppercase">
-                  DAILY &middot; 07:00 AM
+                  PLANNED &middot; DAILY
                 </span>
               </div>
               <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -283,7 +245,7 @@ export function BriefingsSection() {
                   [03 &middot; PUBLIC RFPS]
                 </span>
                 <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-[var(--tsc-ink)] font-semibold uppercase">
-                  WEEKLY &middot; FRI 14:00
+                  PLANNED &middot; WEEKLY
                 </span>
               </div>
               <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -305,12 +267,12 @@ export function BriefingsSection() {
               aria-labelledby={`tab-${activeTab}`}
               className="p-6 sm:p-8 lg:p-10 space-y-8"
             >
-              {/* Publication Top Telemetry & Ingestion Meta */}
+              {/* Planned sources and audience */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[var(--tsc-line)]">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold text-[var(--tsc-ink)] uppercase">
-                      MONITORED REGISTRIES:
+                      PLANNED SOURCES:
                     </span>
                     {activeNewsletter.sourceInputs.map((source) => (
                       <span
@@ -322,7 +284,7 @@ export function BriefingsSection() {
                     ))}
                   </div>
                   <p className="text-xs text-[var(--tsc-muted)]">
-                    Audience:{" "}
+                    Written for:{" "}
                     <strong className="text-[var(--tsc-ink)]">{activeNewsletter.audience}</strong>
                   </p>
                 </div>
@@ -332,7 +294,7 @@ export function BriefingsSection() {
                   {currentIssues.length > 1 && (
                     <div className="flex items-center gap-1 bg-[var(--tsc-surface)] p-1 rounded-[6px] border border-[var(--tsc-line)]">
                       <span className="font-mono text-[10px] uppercase text-[var(--tsc-muted)] px-2">
-                        ISSUE:
+                        SAMPLE:
                       </span>
                       {currentIssues.map((issue, idx) => (
                         <button
@@ -356,7 +318,7 @@ export function BriefingsSection() {
 
                   <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--tsc-action)]/10 text-[var(--tsc-action)] border border-[var(--tsc-action)]/20 font-mono text-[11px] font-medium">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--tsc-action)] animate-pulse" />
-                    <span>VERIFIED BY SENIOR ENGINEER</span>
+                    <span>PLANNED, NOT YET PUBLISHING</span>
                   </div>
                 </div>
               </div>
@@ -365,27 +327,10 @@ export function BriefingsSection() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--tsc-muted)]">
                   <span className="font-bold text-[var(--tsc-action)] uppercase">
-                    ISSUE #{String(currentIssue.issueNumber).padStart(3, "0")}
+                    SAMPLE ISSUE #{String(currentIssue.issueNumber).padStart(3, "0")}
                   </span>
                   <span>&middot;</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    4-MIN READ
-                  </span>
-                  {currentIssue.publishedAt && (
-                    <>
-                      <span>
-                        PUBLISHED{" "}
-                        {new Date(currentIssue.publishedAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                      <span>&middot;</span>
-                    </>
-                  )}
-                  <span>{currentIssue.sourceItemCount ?? 18} INGESTION RECORDS SYNTHESIZED</span>
+                  <span>NOT SENT, SHOWN AS A FORMAT EXAMPLE</span>
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-[var(--tsc-ink)] tracking-tight leading-snug">
@@ -413,7 +358,7 @@ export function BriefingsSection() {
                       <div className="flex items-center justify-between text-xs font-mono">
                         <span className="font-bold text-[var(--tsc-action)]">KEY #{idx + 1}</span>
                         <span className="text-[10px] text-[var(--tsc-muted)] uppercase">
-                          VERIFIED
+                          SAMPLE
                         </span>
                       </div>
                       <p className="text-xs sm:text-[13px] text-[var(--tsc-ink)] leading-relaxed font-medium">
@@ -433,12 +378,12 @@ export function BriefingsSection() {
                 >
                   {isExcerptExpanded ? (
                     <>
-                      <span>Collapse Full Editorial Analysis</span>
+                      <span>Collapse Sample Text</span>
                       <ChevronUp className="h-3.5 w-3.5" />
                     </>
                   ) : (
                     <>
-                      <span>Read Deep-Dive Analysis Specimen</span>
+                      <span>Read the Sample Text</span>
                       <ChevronDown className="h-3.5 w-3.5" />
                     </>
                   )}
@@ -447,8 +392,8 @@ export function BriefingsSection() {
                 {isExcerptExpanded && (
                   <div className="mt-4 p-5 rounded-[6px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-xs sm:text-sm text-[var(--tsc-ink)] leading-relaxed space-y-4 font-mono">
                     <div className="flex items-center justify-between border-b border-[var(--tsc-line)] pb-2 text-[11px] text-[var(--tsc-muted)]">
-                      <span>VERIFIED SYNTHESIS ENGINE &middot; {activeNewsletter.name}</span>
-                      <span className="text-[var(--tsc-action)] font-bold">100% SIGNAL</span>
+                      <span>SAMPLE TEXT &middot; {activeNewsletter.name}</span>
+                      <span className="text-[var(--tsc-action)] font-bold">NOT SENT</span>
                     </div>
                     <div className="whitespace-pre-line text-[var(--tsc-ink)]/90 leading-normal">
                       {currentIssue.contentMarkdown}
@@ -465,13 +410,9 @@ export function BriefingsSection() {
                       <CheckCircle2 className="h-5 w-5 text-[var(--tsc-action)] shrink-0 mt-0.5 sm:mt-0" />
                       <div className="space-y-1">
                         <div className="font-bold text-sm text-[var(--tsc-ink)]">
-                          Subscription Confirmed.
+                          {success.title}
                         </div>
-                        <p className="text-xs text-[var(--tsc-muted)]">
-                          You are enrolled in{" "}
-                          <strong className="text-[var(--tsc-ink)]">{subscribedPubName}</strong>.
-                          Next dispatch will arrive directly in your inbox on schedule.
-                        </p>
+                        <p className="text-xs text-[var(--tsc-muted)]">{success.body}</p>
                       </div>
                     </div>
                   ) : (
@@ -491,15 +432,14 @@ export function BriefingsSection() {
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)] flex items-center gap-2">
-                            <span>Subscribe to {activeNewsletter.name}</span>
+                            <span>Register interest in {activeNewsletter.name}</span>
                             <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-[3px] bg-[var(--tsc-action)]/10 text-[var(--tsc-action)] uppercase">
-                              Zero Spam
+                              Planned
                             </span>
                           </div>
                           <p className="text-xs text-[var(--tsc-muted)]">
-                            Delivered every{" "}
-                            {activeNewsletter.cadence === "daily" ? "morning at 07:00 AM" : "week"}.
-                            Direct to your inbox. Unsubscribe anytime.
+                            This {activeNewsletter.cadence} briefing is planned and not being sent
+                            yet. Your email goes to our team, so we know who wants it.
                           </p>
                         </div>
 
@@ -522,11 +462,11 @@ export function BriefingsSection() {
                             {status === "loading" ? (
                               <>
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                <span>Joining...</span>
+                                <span>Sending...</span>
                               </>
                             ) : (
                               <>
-                                <span>Get Dispatches</span>
+                                <span>Register</span>
                                 <Send className="h-3.5 w-3.5" />
                               </>
                             )}
@@ -544,7 +484,7 @@ export function BriefingsSection() {
                             className="rounded-[4px] border-[var(--tsc-line-strong)] text-[var(--tsc-action)] focus:ring-[var(--tsc-action)]"
                           />
                           <span>
-                            Also enroll me in all 3 executive radars (Tech Founder + Dealflow +
+                            Also register me for all 3 planned briefings (Tech Founder + Dealflow +
                             Municipal RFPs)
                           </span>
                         </label>
@@ -552,7 +492,7 @@ export function BriefingsSection() {
                           href={`/newsletters/${activeNewsletter.slug}`}
                           className="hover:text-[var(--tsc-action)] transition-colors inline-flex items-center gap-1"
                         >
-                          <span>Full publication archive &rarr;</span>
+                          <span>About this briefing &rarr;</span>
                         </Link>
                       </div>
 

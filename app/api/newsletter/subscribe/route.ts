@@ -14,8 +14,8 @@ const SubscribeSchema = z.object({
 });
 
 const SUBSCRIPTION_UNAVAILABLE =
-  "Newsletter subscription is temporarily unavailable. Please try again later.";
-const DELIVERY_FAILED = "Newsletter delivery failed. Please try again later.";
+  "Registering interest is temporarily unavailable. Please try again later.";
+const DELIVERY_FAILED = "We could not register your interest. Please try again later.";
 
 export async function POST(request: Request) {
   try {
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     // Silent honeypot drop for bot prevention
     if (botField) {
-      return NextResponse.json({ success: true, message: "Subscription confirmed." });
+      return NextResponse.json({ success: true, message: "Interest registered." });
     }
 
     // Verify newsletter exists in canonical registry
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: true,
         delivered: false,
-        message: `You've been added to the early subscriber list for ${newsletter.name}.`,
+        message: `Test mode: your interest in ${newsletter.name} was not recorded.`,
         newsletter: {
           slug: newsletter.slug,
           name: newsletter.name,
@@ -175,7 +175,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       delivered: true,
-      message: `You've been added to the early subscriber list for ${newsletter.name}.`,
+      message: `Your interest in ${newsletter.name} is registered. Regular issues have not started yet.`,
       newsletter: {
         slug: newsletter.slug,
         name: newsletter.name,
@@ -193,7 +193,7 @@ export async function POST(request: Request) {
       }),
     );
     return NextResponse.json(
-      { error: "An unexpected error occurred while subscribing." },
+      { error: "An unexpected error occurred. Please try again later." },
       { status: 500 },
     );
   }

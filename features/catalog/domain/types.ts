@@ -147,7 +147,6 @@ export interface NewsletterOffering extends BaseOffering {
   newsletterId: string;
   generationMode: "ai" | "manual" | "hybrid";
   cadence: ServiceCadence;
-  subscriberCount?: number;
   latestIssueTitle?: string;
   latestIssueDate?: string;
 }

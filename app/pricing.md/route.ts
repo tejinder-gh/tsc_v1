@@ -110,7 +110,7 @@ ${topTierSections}
 
 ## 4. Single Subscribable Briefings ($49–$99/mo)
 
-Clients can subscribe to individual autonomous briefings and radars without committing to a full package:
+Individual briefings and radars without a full package. Rows marked "Planned" are not being sent yet; sample issues and an interest form are at ${site.url}/newsletters:
 
 | Briefing / Radar | Price (CAD) | Cadence | Focus |
 | :--- | :--- | :--- | :--- |

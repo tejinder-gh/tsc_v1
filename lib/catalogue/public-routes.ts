@@ -102,10 +102,10 @@ export function getPublicEndpointsRegistry(): PublicEndpointDefinition[] {
       method: "POST",
       type: "api",
       access: "rate_limited",
-      title: "Executive Briefing Subscription Dispatch",
+      title: "Executive Briefing Interest Registration",
       category: "Briefings & Subscriptions",
       description:
-        "Subscribes email addresses to curated technical briefings (Tech Founder Briefing, Ontario Opportunity Monitor, Tender Brief). Strictly validates publication slug and enforces truthful delivery.",
+        "Registers interest in a planned briefing (Tech Founder Briefing, Ontario Opportunity Monitor, Tender Brief) by forwarding the email address to the configured webhook. Validates the publication slug and reports success only when the webhook accepts it.",
       authDetails: "Public with Honeypot verification and rate limiting.",
       rateLimit: "10 requests per minute per IP. 429 Retry-After on abuse.",
       contentType: "application/json",
@@ -456,7 +456,7 @@ export function getPublicEndpointsRegistry(): PublicEndpointDefinition[] {
       title: "Executive Briefings & Market Intelligence Hub",
       category: "Executive Briefings Hub",
       description:
-        "Curated technical briefings and recurring market radars for founders, technical operators, and Canadian SMBs.",
+        "Planned technical briefings and market radars, with sample issues and a form to register interest.",
       contentType: "text/html",
     },
     {
@@ -478,7 +478,7 @@ export function getPublicEndpointsRegistry(): PublicEndpointDefinition[] {
       title: "Single Briefing Publication & Archive",
       category: "Executive Briefings Hub",
       description:
-        "Briefing publication overview, subscription intake, sample issue reader, and methodology.",
+        "Planned briefing overview, interest form, sample issue reader, and planned sources.",
       contentType: "text/html",
       dynamicSlugs: newsletterSlugs,
     },
