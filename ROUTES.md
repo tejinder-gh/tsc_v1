@@ -64,14 +64,14 @@ Scoped within the `app/(marketing)` route group layout ([`app/(marketing)/layout
 
 #### D. Newsletters & Market Intelligence Hub (Briefings)
 * **Hub Route**: `/newsletters` — [`app/(marketing)/newsletters/page.tsx`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/(marketing)/newsletters/page.tsx)
-  * **Role**: **Briefings Hub**: Signal, without the feed. Curated technical briefings and recurring market radars.
+  * **Role**: **Briefings Hub**: Three planned briefings with sample issues and an interest form. Nothing is being sent yet.
 * **Dynamic Route**: `/newsletters/[slug]` — [`app/(marketing)/newsletters/[slug]/page.tsx`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/(marketing)/newsletters/[slug]/page.tsx)
-  * **Role**: Briefing specification, subscription dispatch, sample issue reader, and methodology.
+  * **Role**: Planned briefing overview, interest form, sample issue reader, and planned sources.
 * **Source of Truth**: [`features/newsletters/data/newsletters.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/features/newsletters/data/newsletters.ts)
-* **Active Publications (3 Canonical Radars)**:
-  1. `tech-founder-briefing`: Actionable AI & engineering shifts, distilled weekly for founders and CTOs.
-  2. `ontario-opportunity-monitor`: Daily deal radar for Ontario businesses, distressed assets, and auctions.
-  3. `tender-brief`: Curated municipal & provincial procurement opportunities matching SMB capabilities.
+* **Planned Briefings (3, not being sent yet)**:
+  1. `tech-founder-briefing`: Planned weekly briefing on AI & engineering shifts for founders and CTOs.
+  2. `ontario-opportunity-monitor`: Planned daily deal radar for Ontario businesses, distressed assets, and auctions.
+  3. `tender-brief`: Planned weekly digest of municipal & provincial tenders for small businesses.
 
 #### E. Commercial Briefings & Automation Bundles Catalog
 * **Hub Route**: `/briefings` — [`app/(marketing)/briefings/page.tsx`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/(marketing)/briefings/page.tsx)
@@ -128,7 +128,7 @@ Enforced via [`proxy.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorne
 | Endpoint | Method | File Path | Auth / Security | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `/api/lead` | `POST` | [`app/api/lead/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/lead/route.ts) | Rate limited (10 req/min) + Honeypot check + Zod validation + 32KB payload limit | Validates inbound lead submissions from forms and interactive demonstration architecture requests (including typed `journey_context`). Throttles bot abuse with 429 Retry-After without logging PII. Delivers to `LEAD_WEBHOOK_URL` (Zapier, Make, n8n) with timeouts and error shielding, stripping unrecognised client fields. |
-| `/api/newsletter/subscribe` | `POST` | [`app/api/newsletter/subscribe/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/newsletter/subscribe/route.ts) | Rate limited (10 req/min) + Honeypot drop + Zod validation + 32KB payload limit | Registers newsletter subscriptions with truthful delivery semantics: validates publication slugs, throttles abusive submissions with 429 Retry-After, enforces 503 fail-closed in production if webhook URL is absent, returns 502 on upstream timeout/failure, emits PII-scrubbed audit logs with stable reason codes, and returns success only on 2xx webhook delivery. |
+| `/api/newsletter/subscribe` | `POST` | [`app/api/newsletter/subscribe/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/newsletter/subscribe/route.ts) | Rate limited (10 req/min) + Honeypot drop + Zod validation + 32KB payload limit | Registers interest in a planned briefing by forwarding the email address to the lead webhook (no subscription, confirmation email, or issue is sent): validates publication slugs, throttles abusive submissions with 429 Retry-After, enforces 503 fail-closed in production if webhook URL is absent, returns 502 on upstream timeout/failure, emits PII-scrubbed audit logs with stable reason codes, and returns success only on 2xx webhook delivery. |
 | `/api/inbound` | `POST` | [`app/api/inbound/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/inbound/route.ts) | Twilio signature (`x-twilio-signature`) + Fail-closed in prod | Inbound Twilio webhook for SMS replies. Fails closed in production if token is absent, parses customer intent, handles opt-outs ("STOP"), triggers AI draft generation, and replies with empty TwiML. |
 | `/api/cron` | `GET` | [`app/api/cron/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/cron/route.ts) | Bearer Secret (`CRON_SECRET`) | Scheduled runner tick pinged by Vercel Cron. Executes scheduled automation cycles across all active clients. |
 | `/api/v1/relay` | `POST` | [`app/api/v1/relay/route.ts`](file:///Users/tejindersingh/dev/projects/TheSkillCorner/app/api/v1/relay/route.ts) | HMAC-SHA256 signature + distributed atomic nonce replay protection (300s TTL) | Hardware SMS relay gateway for Android SMS capture devices. Validates hardware cryptographic signatures, rejects replayed nonces atomically via Postgres check-and-set, sanitizes email headers/subjects, and forwards to delivery adapters with zero message-body persistence. |

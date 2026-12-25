@@ -451,9 +451,9 @@ export function BriefingsCatalogView({ bundles, pairings, singleBriefings }: Pro
                 Single Subscribable Briefings &amp; Autonomous Radars
               </h2>
               <p className="text-xs sm:text-sm text-[var(--tsc-muted)] mt-1">
-                Subscribe to individual standalone intelligence dispatches without committing to an
-                entire multidisciplinary bundle. Ideal for focused operators solving a single
-                bottleneck.
+                Individual briefings without an entire bundle, for operators solving a single
+                bottleneck. Those marked Planned are not being sent yet. You can read a sample and
+                register your interest.
               </p>
             </div>
 
@@ -504,17 +504,21 @@ export function BriefingsCatalogView({ bundles, pairings, singleBriefings }: Pro
                   </div>
 
                   <div className="pt-5 mt-5 border-t border-[var(--tsc-line)] flex items-center justify-between">
+                    {briefing.planned ? (
+                      <Link
+                        href={`/newsletters/${briefing.slug}`}
+                        className="text-xs font-semibold text-[var(--tsc-ink)] hover:text-[var(--tsc-action)] inline-flex items-center gap-1"
+                      >
+                        Read Sample Issue <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
                     <Link
-                      href={`/newsletters/${briefing.slug}`}
-                      className="text-xs font-semibold text-[var(--tsc-ink)] hover:text-[var(--tsc-action)] inline-flex items-center gap-1"
-                    >
-                      Read Sample Issue <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link
-                      href="/book"
+                      href={briefing.planned ? `/newsletters/${briefing.slug}#subscribe` : "/book"}
                       className="px-3 py-1.5 rounded-[4px] bg-[var(--tsc-action)] text-white text-xs font-medium hover:bg-[var(--tsc-action)]/90 transition-all"
                     >
-                      Subscribe
+                      {briefing.planned ? "Register interest" : "Subscribe"}
                     </Link>
                   </div>
                 </div>

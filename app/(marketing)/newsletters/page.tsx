@@ -7,12 +7,12 @@ import { breadcrumbJsonLd } from "@/lib/structured-data";
 export const metadata: Metadata = {
   title: "Executive Briefings & Market Intelligence | The Skill Corner",
   description:
-    "High-density field intelligence and market radars scanning 14+ official registries, applied AI shifts, and municipal procurement. Published for operators with zero promotional fluff.",
+    "Three planned briefings on applied AI, Ontario deals, and municipal tenders. Read sample issues and register your interest.",
   alternates: { canonical: "/newsletters" },
   openGraph: {
     title: "Executive Briefings & Market Intelligence | The Skill Corner",
     description:
-      "Signal, without the feed. Actionable AI engineering shifts, regional asset radars, and public tenders.",
+      "Planned briefings on applied AI, Ontario deals, and public tenders. Read sample issues and register your interest.",
     url: "https://www.theskillcorner.com/newsletters",
   },
 };

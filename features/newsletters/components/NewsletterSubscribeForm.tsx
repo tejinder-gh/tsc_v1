@@ -2,9 +2,12 @@
 
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useState } from "react";
+import { site } from "@/content/site";
+import { interestMessage, registerInterest } from "../domain/register-interest";
 
 export interface NewsletterSubscribeFormProps {
   newsletterSlug: string;
+  newsletterName: string;
   buttonLabel?: string;
   placeholder?: string;
   sourceContext?: string;
@@ -12,7 +15,8 @@ export interface NewsletterSubscribeFormProps {
 
 export function NewsletterSubscribeForm({
   newsletterSlug,
-  buttonLabel = "Subscribe",
+  newsletterName,
+  buttonLabel = "Register interest",
   placeholder = "Enter your work email...",
   sourceContext = "newsletter-page",
 }: NewsletterSubscribeFormProps) {
@@ -20,6 +24,7 @@ export function NewsletterSubscribeForm({
   const [botField, setBotField] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [success, setSuccess] = useState({ title: "", body: "" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,30 +37,21 @@ export function NewsletterSubscribeForm({
     setStatus("loading");
     setErrorMessage("");
 
-    try {
-      const res = await fetch("/api/newsletter/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          newsletterSlug,
-          sourceContext,
-          botField, // Honeypot
-        }),
-      });
+    const result = await registerInterest({
+      email,
+      slugs: [newsletterSlug],
+      sourceContext,
+      botField, // Honeypot
+    });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Subscription request failed.");
-      }
-
-      setStatus("success");
-    } catch (err: unknown) {
+    if (result.registered.length === 0) {
       setStatus("error");
-      setErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      );
+      setErrorMessage(result.error ?? "Something went wrong. Please try again.");
+      return;
     }
+
+    setSuccess(interestMessage(result, () => newsletterName));
+    setStatus("success");
   };
 
   if (status === "success") {
@@ -63,10 +59,8 @@ export function NewsletterSubscribeForm({
       <div className="flex items-center gap-3 p-4 rounded-[6px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-xs font-mono">
         <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-[var(--tsc-positive)]" />
         <div>
-          <p className="font-semibold text-sm text-[var(--tsc-ink)]">You are subscribed.</p>
-          <p className="text-xs text-[var(--tsc-muted)] mt-0.5">
-            The next edition will arrive directly in your inbox.
-          </p>
+          <p className="font-semibold text-sm text-[var(--tsc-ink)]">{success.title}</p>
+          <p className="text-xs text-[var(--tsc-muted)] mt-0.5">{success.body}</p>
         </div>
       </div>
     );
@@ -103,7 +97,7 @@ export function NewsletterSubscribeForm({
           {status === "loading" ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Joining...</span>
+              <span>Sending...</span>
             </>
           ) : (
             <>
@@ -116,7 +110,8 @@ export function NewsletterSubscribeForm({
 
       {status === "error" && <p className="text-xs font-mono text-red-600">{errorMessage}</p>}
       <p className="text-[11px] font-mono text-[var(--tsc-muted)]">
-        No spam, ever. Unsubscribe anytime with one click.
+        Your email goes to our team, so we know who wants this briefing. To be removed, write to{" "}
+        {site.email}.
       </p>
     </form>
   );

@@ -116,6 +116,8 @@ export interface SingleBriefingItem {
   readonly priceCadMonthly: number;
   readonly priceDisplay: string;
   readonly cadence: string;
+  /** Set when this is one of the planned newsletters: it has a sample page and nothing is sent yet. */
+  readonly planned?: boolean;
   readonly summary: string;
   readonly deliverable: string;
   readonly bestPairedWith: string;
@@ -130,7 +132,8 @@ export const SINGLE_BRIEFINGS: readonly SingleBriefingItem[] = [
     roleTitle: "AI & Systems Architecture Radar",
     priceCadMonthly: 49,
     priceDisplay: "CAD $49/mo (or Free Edition)",
-    cadence: "Weekly · Monday 11:00 AM",
+    cadence: "Planned · Weekly",
+    planned: true,
     summary:
       "Actionable agent architectures, token budget limits, and deterministic production engineering playbooks for CTOs.",
     deliverable: "Weekly Technical Memo & GitHub Architecture Repository Review",
@@ -144,9 +147,10 @@ export const SINGLE_BRIEFINGS: readonly SingleBriefingItem[] = [
     roleTitle: "M&A, Distress & Auction Monitor",
     priceCadMonthly: 99,
     priceDisplay: "CAD $99/mo",
-    cadence: "Daily · 07:00 AM",
+    cadence: "Planned · Daily",
+    planned: true,
     summary:
-      "Daily tracking of Ontario court receiverships, business registry filings, bankruptcy notices, and equipment auctions.",
+      "Planned daily tracking of Ontario court receiverships, business registry filings, bankruptcy notices, and equipment auctions.",
     deliverable: "Daily Morning Deal Memo & Distress Filing Radar",
     bestPairedWith: "Business Acquisition Scout & Diligence Copilot",
     targetAudience: "Acquisition entrepreneurs, search funds, and asset buyers",
@@ -158,7 +162,8 @@ export const SINGLE_BRIEFINGS: readonly SingleBriefingItem[] = [
     roleTitle: "Sub-$100k Procurement Scout",
     priceCadMonthly: 79,
     priceDisplay: "CAD $79/mo",
-    cadence: "Bi-Weekly · Tue & Thu 06:30 AM",
+    cadence: "Planned · Twice weekly",
+    planned: true,
     summary:
       "Curated municipal, school board, and provincial procurement bids below $100,000 requiring zero complex union RFP processes.",
     deliverable: "Bi-Weekly Municipal Bid Digest with Pre-Checked Eligibility",

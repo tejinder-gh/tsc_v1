@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clock,
   Loader2,
   Send,
   Sparkles,
@@ -14,6 +13,7 @@ import {
 import Link from "next/link";
 import { useId, useState } from "react";
 import { SectionLabel } from "@/components/ui/editorial";
+import { interestMessage, registerInterest } from "../domain/register-interest";
 import type { Newsletter } from "../domain/types";
 
 interface Props {
@@ -57,7 +57,7 @@ const CUSTOM_RADAR_SPECS: readonly CustomRadarSpec[] = [
   },
 ];
 
-const MONITORED_DATA_SOURCES = [
+const PLANNED_DATA_SOURCES = [
   {
     category: "GOVERNMENT & PUBLIC REGISTRIES",
     sources: [
@@ -105,6 +105,7 @@ export function NewslettersHubView({ newsletters }: Props) {
     "idle",
   );
   const [masterErrorMessage, setMasterErrorMessage] = useState("");
+  const [masterSuccess, setMasterSuccess] = useState({ title: "", body: "" });
 
   const formId = useId();
 
@@ -113,7 +114,7 @@ export function NewslettersHubView({ newsletters }: Props) {
   const currentIssues = activeNewsletter?.issues || [];
   const currentIssue = currentIssues[selectedIssueIdx] || currentIssues[0];
 
-  const totalSubscribers = newsletters.reduce((sum, n) => sum + (n.subscriberCount || 0), 0);
+  const sampleIssueCount = newsletters.reduce((sum, n) => sum + n.issues.length, 0);
 
   const toggleSlug = (slug: string) => {
     setSelectedSlugs((prev) =>
@@ -138,31 +139,23 @@ export function NewslettersHubView({ newsletters }: Props) {
     setMasterStatus("loading");
     setMasterErrorMessage("");
 
-    try {
-      for (const slug of selectedSlugs) {
-        const res = await fetch("/api/newsletter/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: masterEmail,
-            newsletterSlug: slug,
-            sourceContext: "newsletters-hub-master-enrollment",
-            botField: masterBotField,
-          }),
-        });
-        if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data.error || "Subscription request failed.");
-        }
-      }
+    const result = await registerInterest({
+      email: masterEmail,
+      slugs: selectedSlugs,
+      sourceContext: "newsletters-hub-master-enrollment",
+      botField: masterBotField,
+    });
 
-      setMasterStatus("success");
-    } catch (err: unknown) {
+    if (result.registered.length === 0) {
       setMasterStatus("error");
-      setMasterErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong. Please try again.",
-      );
+      setMasterErrorMessage(result.error ?? "Something went wrong. Please try again.");
+      return;
     }
+
+    setMasterSuccess(
+      interestMessage(result, (slug) => newsletters.find((n) => n.slug === slug)?.name ?? slug),
+    );
+    setMasterStatus("success");
   };
 
   return (
@@ -209,37 +202,35 @@ export function NewslettersHubView({ newsletters }: Props) {
               </h1>
 
               <p className="text-base sm:text-lg text-[var(--tsc-muted)] leading-relaxed max-w-2xl">
-                We build automated ingestion and synthesis pipelines that scan 14+ public
-                registries, model releases, and municipal tenders every day. Published openly for
-                founders, investors, and operators who require signal without the social feed.
+                We are planning three briefings on applied AI, Ontario deals, and public tenders for
+                founders, investors, and operators. They are not being sent yet. Read the sample
+                issues and register your interest below.
               </p>
             </div>
 
-            {/* Live Telemetry Card */}
+            {/* Status Card */}
             <div className="lg:col-span-4 space-y-3">
               <div className="p-5 rounded-[8px] border border-[var(--tsc-line)] bg-white shadow-2xs space-y-3 font-mono text-xs">
                 <div className="flex items-center justify-between border-b border-[var(--tsc-line)] pb-2.5">
-                  <span className="text-[var(--tsc-muted)] uppercase">AUDIENCE VERIFICATION</span>
-                  <span className="text-[var(--tsc-action)] font-bold">
-                    {totalSubscribers}+ READERS
-                  </span>
+                  <span className="text-[var(--tsc-muted)] uppercase">STATUS</span>
+                  <span className="text-[var(--tsc-action)] font-bold">PLANNED</span>
                 </div>
                 <div className="space-y-1.5 text-[11px] text-[var(--tsc-ink)]">
                   <div className="flex justify-between">
-                    <span className="text-[var(--tsc-muted)]">Active Radars:</span>
-                    <span className="font-semibold">3 Canonical Dispatches</span>
+                    <span className="text-[var(--tsc-muted)]">Planned Briefings:</span>
+                    <span className="font-semibold">{newsletters.length}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--tsc-muted)]">Registries Scanned:</span>
-                    <span className="font-semibold">14 Official Portals</span>
+                    <span className="text-[var(--tsc-muted)]">Sample Issues:</span>
+                    <span className="font-semibold">{sampleIssueCount}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--tsc-muted)]">Signal-to-Noise:</span>
-                    <span className="text-[var(--tsc-action)] font-bold">100% Uncompromised</span>
+                    <span className="text-[var(--tsc-muted)]">Regular Issues:</span>
+                    <span className="text-[var(--tsc-action)] font-bold">Not started</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[var(--tsc-muted)]">Lead Architect:</span>
-                    <span>Reviewed &amp; Verified</span>
+                    <span className="text-[var(--tsc-muted)]">Sign-Up:</span>
+                    <span>Registers interest</span>
                   </div>
                   <div className="pt-2 border-t border-[var(--tsc-line)]">
                     <Link
@@ -264,12 +255,9 @@ export function NewslettersHubView({ newsletters }: Props) {
                 <CheckCircle2 className="h-5 w-5 text-[var(--tsc-action)] shrink-0 mt-0.5 sm:mt-0" />
                 <div className="space-y-1">
                   <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
-                    All-Access Executive Enrollment Confirmed.
+                    {masterSuccess.title}
                   </div>
-                  <p className="text-xs text-[var(--tsc-muted)]">
-                    You will receive the selected briefings directly in your inbox according to
-                    their respective broadcast schedules. Unsubscribe anytime with 1 click.
-                  </p>
+                  <p className="text-xs text-[var(--tsc-muted)]">{masterSuccess.body}</p>
                 </div>
               </div>
             ) : (
@@ -290,16 +278,16 @@ export function NewslettersHubView({ newsletters }: Props) {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 font-mono text-xs font-bold text-[var(--tsc-action)] uppercase tracking-wider">
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--tsc-action)]" />
-                      <span>EXECUTIVE ALL-ACCESS ENROLLMENT</span>
+                      <span>REGISTER YOUR INTEREST</span>
                       <span>&middot;</span>
-                      <span>ZERO PAYWALL</span>
+                      <span>NO COST</span>
                     </div>
                     <div className="text-base sm:text-lg font-bold text-[var(--tsc-ink)]">
-                      Receive weekly and daily intelligence directly in your inbox.
+                      Tell us which planned briefings you want.
                     </div>
                     <p className="text-xs text-[var(--tsc-muted)]">
-                      Select which radars you want to subscribe to. Delivered on schedule with zero
-                      promotional noise.
+                      Regular issues have not started. Your email goes to our team, so we know which
+                      briefings people want.
                     </p>
                   </div>
 
@@ -321,11 +309,11 @@ export function NewslettersHubView({ newsletters }: Props) {
                       {masterStatus === "loading" ? (
                         <>
                           <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.7} />
-                          <span>Enrolling...</span>
+                          <span>Sending...</span>
                         </>
                       ) : (
                         <>
-                          <span>Enroll Now</span>
+                          <span>Register</span>
                           <Send className="h-3.5 w-3.5" strokeWidth={1.7} />
                         </>
                       )}
@@ -336,7 +324,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                 {/* Radar Checkbox Selector Pills */}
                 <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[var(--tsc-line)]/70 font-mono text-xs">
                   <span className="text-[var(--tsc-muted)] uppercase text-[10px] tracking-wider">
-                    SELECT RADARS:
+                    SELECT BRIEFINGS:
                   </span>
                   {newsletters.map((nl) => {
                     const isChecked = selectedSlugs.includes(nl.slug);
@@ -356,7 +344,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                         />
                         <span>{nl.name}</span>
                         <span className="text-[10px] text-[var(--tsc-muted)] uppercase">
-                          ({nl.cadence})
+                          (planned {nl.cadence})
                         </span>
                       </button>
                     );
@@ -373,7 +361,7 @@ export function NewslettersHubView({ newsletters }: Props) {
       </section>
 
       {/* ========================================================================= */}
-      {/* 03. INTERACTIVE DISPATCH TERMINAL & LIVE SPECIMEN INSPECTOR               */}
+      {/* 03. INTERACTIVE SAMPLE ISSUE READER                                       */}
       {/* ========================================================================= */}
       <section
         id="briefings-terminal"
@@ -383,16 +371,16 @@ export function NewslettersHubView({ newsletters }: Props) {
         <div className="mx-auto max-w-[1440px] px-6 lg:px-16 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--tsc-line)] pb-5">
             <div className="space-y-1">
-              <SectionLabel>ACTIVE DISPATCH TERMINAL</SectionLabel>
+              <SectionLabel>SAMPLE ISSUES</SectionLabel>
               <h2
                 id="briefings-terminal-heading"
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tsc-ink)]"
               >
-                Inspect current publications &amp; sample dispatches.
+                Read a sample of each planned briefing.
               </h2>
             </div>
             <span className="font-mono text-xs text-[var(--tsc-muted)] uppercase">
-              Click tabs to switch publication specimen
+              Click tabs to switch samples
             </span>
           </div>
 
@@ -429,7 +417,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                     [01 &middot; APPLIED AI]
                   </span>
                   <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-action)]/10 text-[var(--tsc-action)] font-semibold uppercase">
-                    WEEKLY &middot; MON 11:00
+                    PLANNED &middot; WEEKLY
                   </span>
                 </div>
                 <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -466,7 +454,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                     [02 &middot; DEAL RADAR]
                   </span>
                   <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-[var(--tsc-ink)] font-semibold uppercase">
-                    DAILY &middot; 07:00 AM
+                    PLANNED &middot; DAILY
                   </span>
                 </div>
                 <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -503,7 +491,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                     [03 &middot; PUBLIC RFPS]
                   </span>
                   <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-[3px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-[var(--tsc-ink)] font-semibold uppercase">
-                    WEEKLY &middot; FRI 14:00
+                    PLANNED &middot; WEEKLY
                   </span>
                 </div>
                 <div className="font-bold text-sm sm:text-base text-[var(--tsc-ink)]">
@@ -566,7 +554,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs font-bold text-[var(--tsc-ink)] uppercase">
-                        MONITORED REGISTRIES:
+                        PLANNED SOURCES:
                       </span>
                       {activeNewsletter.sourceInputs.map((source) => (
                         <span
@@ -578,7 +566,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                       ))}
                     </div>
                     <p className="text-xs text-[var(--tsc-muted)]">
-                      Audience:{" "}
+                      Written for:{" "}
                       <strong className="text-[var(--tsc-ink)]">{activeNewsletter.audience}</strong>
                     </p>
                   </div>
@@ -588,7 +576,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                     {currentIssues.length > 1 && (
                       <div className="flex items-center gap-1 bg-[var(--tsc-surface)] p-1 rounded-[6px] border border-[var(--tsc-line)]">
                         <span className="font-mono text-[10px] uppercase text-[var(--tsc-muted)] px-2">
-                          ISSUE:
+                          SAMPLE:
                         </span>
                         {currentIssues.map((issue, idx) => (
                           <button
@@ -612,7 +600,7 @@ export function NewslettersHubView({ newsletters }: Props) {
 
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--tsc-action)]/10 text-[var(--tsc-action)] border border-[var(--tsc-action)]/20 font-mono text-[11px] font-medium">
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--tsc-action)] animate-pulse" />
-                      <span>VERIFIED BY SENIOR ENGINEER</span>
+                      <span>PLANNED, NOT YET PUBLISHING</span>
                     </div>
                   </div>
                 </div>
@@ -621,28 +609,10 @@ export function NewslettersHubView({ newsletters }: Props) {
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--tsc-muted)]">
                     <span className="font-bold text-[var(--tsc-action)] uppercase">
-                      ISSUE #{String(currentIssue.issueNumber).padStart(3, "0")}
+                      SAMPLE ISSUE #{String(currentIssue.issueNumber).padStart(3, "0")}
                     </span>
                     <span>&middot;</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" strokeWidth={1.7} />
-                      4-MIN READ
-                    </span>
-                    {currentIssue.publishedAt && (
-                      <>
-                        <span>&middot;</span>
-                        <span>
-                          PUBLISHED{" "}
-                          {new Date(currentIssue.publishedAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </>
-                    )}
-                    <span>&middot;</span>
-                    <span>{currentIssue.sourceItemCount ?? 18} INGESTION RECORDS SYNTHESIZED</span>
+                    <span>NOT SENT, SHOWN AS A FORMAT EXAMPLE</span>
                   </div>
 
                   <h3 className="text-2xl sm:text-3xl lg:text-[32px] font-bold text-[var(--tsc-ink)] tracking-tight leading-snug">
@@ -658,7 +628,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                 <div className="space-y-3">
                   <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--tsc-muted)] flex items-center gap-2">
                     <Terminal className="h-3.5 w-3.5 text-[var(--tsc-action)]" strokeWidth={1.7} />
-                    <span>OPERATIONAL INVARIANTS &amp; KEY FINDINGS</span>
+                    <span>KEY POINTS IN THIS SAMPLE</span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -672,7 +642,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                             TAKEAWAY #{idx + 1}
                           </span>
                           <span className="text-[10px] text-[var(--tsc-muted)] uppercase">
-                            VERIFIED
+                            SAMPLE
                           </span>
                         </div>
                         <p className="text-xs sm:text-[13px] text-[var(--tsc-ink)] leading-relaxed font-medium">
@@ -692,12 +662,12 @@ export function NewslettersHubView({ newsletters }: Props) {
                   >
                     {isExcerptExpanded ? (
                       <>
-                        <span>Collapse Full Editorial Analysis</span>
+                        <span>Collapse Sample Text</span>
                         <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.7} />
                       </>
                     ) : (
                       <>
-                        <span>Read Deep-Dive Analysis Specimen</span>
+                        <span>Read the Sample Text</span>
                         <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.7} />
                       </>
                     )}
@@ -706,8 +676,8 @@ export function NewslettersHubView({ newsletters }: Props) {
                   {isExcerptExpanded && (
                     <div className="mt-4 p-5 rounded-[6px] bg-[var(--tsc-surface)] border border-[var(--tsc-line)] text-xs sm:text-sm text-[var(--tsc-ink)] leading-relaxed space-y-4 font-mono">
                       <div className="flex items-center justify-between border-b border-[var(--tsc-line)] pb-2 text-[11px] text-[var(--tsc-muted)]">
-                        <span>VERIFIED SYNTHESIS ENGINE &middot; {activeNewsletter.name}</span>
-                        <span className="text-[var(--tsc-action)] font-bold">100% SIGNAL</span>
+                        <span>SAMPLE TEXT &middot; {activeNewsletter.name}</span>
+                        <span className="text-[var(--tsc-action)] font-bold">NOT SENT</span>
                       </div>
                       <div className="whitespace-pre-line text-[var(--tsc-ink)]/90 leading-normal">
                         {currentIssue.contentMarkdown}
@@ -719,15 +689,15 @@ export function NewslettersHubView({ newsletters }: Props) {
                 {/* Footer Action Links */}
                 <div className="pt-6 border-t border-[var(--tsc-line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
                   <div className="text-[var(--tsc-muted)]">
-                    Cadence:{" "}
+                    Planned cadence:{" "}
                     <strong className="text-[var(--tsc-ink)]">{activeNewsletter.cadence}</strong>{" "}
-                    publication &middot; Delivered to inboxes
+                    &middot; Not being sent yet
                   </div>
                   <Link
                     href={`/newsletters/${activeNewsletter.slug}`}
                     className="inline-flex items-center gap-1.5 text-[var(--tsc-action)] hover:underline font-semibold"
                   >
-                    <span>Browse all back issues of {activeNewsletter.name}</span>
+                    <span>More about {activeNewsletter.name}</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.7} />
                   </Link>
                 </div>
@@ -841,16 +811,16 @@ export function NewslettersHubView({ newsletters }: Props) {
       >
         <div className="mx-auto max-w-[1440px] px-6 lg:px-16 space-y-10">
           <div className="max-w-3xl space-y-2">
-            <SectionLabel>ACTIVE PUBLICATIONS &amp; RADARS</SectionLabel>
+            <SectionLabel>PLANNED BRIEFINGS</SectionLabel>
             <h2
               id="directory-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tsc-ink)]"
             >
-              Authored briefings &amp; monitored radars.
+              Three planned briefings.
             </h2>
             <p className="text-sm sm:text-base text-[var(--tsc-muted)] leading-relaxed">
-              Curated by senior systems architects and operational researchers with zero
-              sensationalism.
+              Each page has a sample issue, the sources we plan to use, and a form to register
+              interest.
             </p>
           </div>
 
@@ -896,7 +866,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                     </div>
                     <div>
                       <span className="text-[10px] text-[var(--tsc-muted)] uppercase block">
-                        PRIMARY SOURCES:
+                        PLANNED SOURCES:
                       </span>
                       <span className="text-[11px] text-[var(--tsc-muted)]">
                         {newsletter.sourceInputs.slice(0, 2).join(", ")} + more
@@ -907,13 +877,13 @@ export function NewslettersHubView({ newsletters }: Props) {
 
                 <div className="pt-5 mt-5 border-t border-[var(--tsc-line)]/70 flex items-center justify-between">
                   <span className="font-mono text-xs text-[var(--tsc-muted)]">
-                    {newsletter.subscriberCount} Subscribers
+                    Not being sent yet
                   </span>
                   <Link
                     href={`/newsletters/${newsletter.slug}`}
                     className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--tsc-ink)] group-hover:text-[var(--tsc-action)] uppercase tracking-wider"
                   >
-                    <span>Read Issues</span>
+                    <span>Read Sample</span>
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                       strokeWidth={1.7}
@@ -927,7 +897,7 @@ export function NewslettersHubView({ newsletters }: Props) {
       </section>
 
       {/* ========================================================================= */}
-      {/* 05. DATA PROVENANCE & MONITORED REGISTRIES RADAR                          */}
+      {/* 05. PLANNED SOURCES AND METHOD                                            */}
       {/* ========================================================================= */}
       <section
         id="provenance"
@@ -936,21 +906,21 @@ export function NewslettersHubView({ newsletters }: Props) {
       >
         <div className="mx-auto max-w-[1440px] px-6 lg:px-16 space-y-10">
           <div className="max-w-3xl space-y-2">
-            <SectionLabel>DATA PROVENANCE &amp; PIPELINE ARCHITECTURE</SectionLabel>
+            <SectionLabel>PLANNED SOURCES &amp; METHOD</SectionLabel>
             <h2
               id="provenance-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tsc-ink)]"
             >
-              14+ Monitored Registries &amp; Ingestion Streams
+              Sources we plan to use
             </h2>
             <p className="text-sm sm:text-base text-[var(--tsc-muted)] leading-relaxed">
-              Our briefings are not drafted from social feeds or aggregated listicles. Every
-              dispatch originates from automated crawlers evaluating official public data stores.
+              We plan to build each issue from public records and primary sources, not from social
+              feeds. We are not collecting from these sources yet.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {MONITORED_DATA_SOURCES.map((stream) => (
+            {PLANNED_DATA_SOURCES.map((stream) => (
               <div
                 key={stream.category}
                 className="p-6 rounded-[8px] border border-[var(--tsc-line)] bg-white space-y-4"
@@ -975,10 +945,10 @@ export function NewslettersHubView({ newsletters }: Props) {
             ))}
           </div>
 
-          {/* Three-Tier Verification Engine */}
+          {/* Three planned steps */}
           <div className="p-6 rounded-[8px] border border-[var(--tsc-line)] bg-white space-y-4">
             <div className="font-mono text-xs font-bold uppercase text-[var(--tsc-ink)] tracking-wider">
-              HOW OUR INGESTION ENGINE OPERATES
+              HOW WE PLAN TO MAKE EACH ISSUE
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
@@ -988,8 +958,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                 </span>
                 <div className="font-bold text-[var(--tsc-ink)]">Automated Extraction</div>
                 <p className="text-[11px] text-[var(--tsc-muted)]">
-                  Headless browser workers run on scheduled crons to ingest PDF filings, municipal
-                  tables, and pre-print papers.
+                  Scheduled jobs would collect PDF filings, municipal tables, and pre-print papers.
                 </p>
               </div>
 
@@ -999,8 +968,8 @@ export function NewslettersHubView({ newsletters }: Props) {
                 </span>
                 <div className="font-bold text-[var(--tsc-ink)]">Deterministic Zod Validation</div>
                 <p className="text-[11px] text-[var(--tsc-muted)]">
-                  LLMs extract key entities against strict schemas. Outputs failing invariant checks
-                  drop to rule-based fallback.
+                  AI would pull out key details in a fixed format. Anything that fails the format
+                  check would fall back to simple rules.
                 </p>
               </div>
 
@@ -1010,8 +979,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                 </span>
                 <div className="font-bold text-[var(--tsc-ink)]">Senior Engineer Sign-Off</div>
                 <p className="text-[11px] text-[var(--tsc-muted)]">
-                  Every public dispatch is reviewed and verified by a human Lead Systems Architect
-                  prior to email transmission.
+                  A person would review every issue before it is sent.
                 </p>
               </div>
             </div>
@@ -1039,7 +1007,7 @@ export function NewslettersHubView({ newsletters }: Props) {
               </h2>
             </div>
             <span className="font-mono text-xs text-[var(--tsc-muted)] uppercase">
-              Transparent tools &amp; verified architectures
+              Tools &amp; reference designs
             </span>
           </div>
 
@@ -1082,7 +1050,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                   <span className="font-bold text-[var(--tsc-muted)] uppercase">
                     [REPOSITORY &middot; SCHEMAS]
                   </span>
-                  <span className="text-[var(--tsc-ink)] font-semibold font-mono">34 VERIFIED</span>
+                  <span className="text-[var(--tsc-ink)] font-semibold font-mono">34 ENTRIES</span>
                 </div>
                 <h4 className="text-lg font-bold text-[var(--tsc-ink)] group-hover:text-[var(--tsc-action)] transition-colors">
                   The Skill Corner Systems Library
@@ -1097,7 +1065,7 @@ export function NewslettersHubView({ newsletters }: Props) {
                   href="/library"
                   className="w-full inline-flex items-center justify-between text-xs font-mono font-semibold text-[var(--tsc-ink)] group-hover:text-[var(--tsc-action)] uppercase tracking-wider"
                 >
-                  <span>Browse 34 Blueprints</span>
+                  <span>Browse 34 Entries</span>
                   <ArrowRight
                     className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1"
                     strokeWidth={1.7}

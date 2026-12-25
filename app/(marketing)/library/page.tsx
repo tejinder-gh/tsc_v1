@@ -48,7 +48,7 @@ export default function LibraryPage() {
       badge: "BRIEFING",
       title: "Tech Founder Briefing",
       description:
-        "Actionable AI and engineering shifts, distilled weekly for founders, CTOs, and software operators with zero hype.",
+        "A planned weekly briefing on AI and engineering shifts for founders, CTOs, and software operators. Read the sample issues.",
       href: "/newsletters/tech-founder-briefing",
     },
   ];

@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Clock, FileText, Network, ShieldCheck } from 
 import Link from "next/link";
 import { useState } from "react";
 import { SectionLabel } from "@/components/ui/editorial";
-import { CUSTOM_RADAR_FEATURES, PROVEN_PIPELINES } from "@/content/briefings";
+import { CUSTOM_RADAR_FEATURES, EXAMPLE_PIPELINES } from "@/content/briefings";
 import { getBundleBySlug, type ServiceBundle } from "@/features/catalog/domain/bundles";
 import { trackEvent } from "@/lib/telemetry";
 
@@ -439,13 +439,13 @@ export function PutAiToWork() {
         </div>
 
         {/* =================================================================== */}
-        {/* PROVEN AUTOMATION PIPELINES (MOVED FROM BRIEFINGS SECTION)          */}
+        {/* EXAMPLE AUTOMATION PIPELINES (MOVED FROM BRIEFINGS SECTION)         */}
         {/* =================================================================== */}
         <div className="mt-12 sm:mt-16 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--tsc-line)] pb-4">
             <div>
               <span className="font-mono text-[10px] font-bold text-[var(--tsc-muted)] uppercase tracking-wider">
-                INFRASTRUCTURE &middot; PROVEN PRODUCTION RUNS
+                CUSTOM BUILDS &middot; WHAT WE CAN BUILD
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-[var(--tsc-ink)] tracking-tight mt-0.5">
                 Bespoke Scraping, Extraction &amp; Real-Time Dispatch Engines
@@ -487,19 +487,17 @@ export function PutAiToWork() {
             ))}
           </div>
 
-          {/* 3 Production Run Specimens */}
+          {/* 3 Example Designs */}
           <div className="rounded-[8px] border border-[var(--tsc-line)] bg-white p-5 space-y-4">
             <div className="flex items-center justify-between font-mono text-xs border-b border-[var(--tsc-line)] pb-3">
               <span className="font-bold text-[var(--tsc-ink)] uppercase">
-                PROVEN CLIENT PIPELINE ARCHITECTURES
+                EXAMPLE PIPELINE DESIGNS
               </span>
-              <span className="text-[var(--tsc-action)] font-semibold">
-                DETERMINISTIC SCHEMA GATE
-              </span>
+              <span className="text-[var(--tsc-action)] font-semibold">NOT CLIENT WORK</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-              {PROVEN_PIPELINES.map((pipeline) => (
+              {EXAMPLE_PIPELINES.map((pipeline) => (
                 <div
                   key={pipeline.title}
                   className="p-3.5 bg-[var(--tsc-surface)]/60 rounded-[4px] border border-[var(--tsc-line)] space-y-1.5"

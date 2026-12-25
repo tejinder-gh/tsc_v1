@@ -347,11 +347,11 @@ export const CANONICAL_SERVICES: readonly CanonicalService[] = [
     slug: "ontario-opportunity-monitor",
     version: "1.0.0",
     name: "Ontario Opportunity Monitor",
-    tagline: "Daily deal radar for Ontario businesses and assets.",
+    tagline: "Planned daily deal radar for Ontario businesses and assets.",
     shortDescription:
       "Discover potentially attractive businesses, properties, auctions and distressed opportunities across Ontario.",
     longDescription:
-      "Monitors 14 fragmented Ontario deal registries, commercial property auctions, and bankruptcy trustees every morning at 7:00 AM, publishing a ranked daily shortlist based on acquisition parameters.",
+      "A planned daily shortlist of Ontario businesses for sale, commercial property auctions, and bankruptcy notices. Not being sent yet.",
     icon: "compass",
     accent: "green",
 
@@ -444,7 +444,7 @@ export const CANONICAL_SERVICES: readonly CanonicalService[] = [
     name: "Franchise Resale Radar",
     tagline: "Track profitable franchise resales before they hit open portals.",
     shortDescription:
-      "Real-time alerts and weekly intelligence on existing franchise units available for transfer or acquisition.",
+      "A planned service: alerts and a weekly summary of existing franchise units available for transfer or acquisition.",
     longDescription:
       "Aggregates franchisor disclosures and broker resales across Canada to highlight cash-flowing franchise opportunities with proven unit economics.",
     icon: "radar",
@@ -600,11 +600,11 @@ export const CANONICAL_SERVICES: readonly CanonicalService[] = [
     slug: "tech-founder-briefing",
     version: "1.0.0",
     name: "Tech Founder Briefing",
-    tagline: "Actionable AI & engineering shifts, distilled weekly.",
+    tagline: "Planned weekly briefing on practical AI and engineering shifts.",
     shortDescription:
-      "A curated weekly newsletter highlighting commercial agent use cases, model breakthroughs, and engineering playbooks.",
+      "A planned weekly newsletter on commercial agent use cases, model releases, and engineering playbooks.",
     longDescription:
-      "Written for technical founders, operators, and engineering leads who need signal without sensationalism. Delivers concise architectural breakdowns every Monday morning.",
+      "Written for technical founders, operators, and engineering leads who need signal without sensationalism. Planned as a short weekly breakdown; not being sent yet.",
     icon: "file-text",
     accent: "green",
 

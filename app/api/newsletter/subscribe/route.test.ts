@@ -66,6 +66,9 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(data.success).toBe(true);
     expect(data.delivered).toBe(true);
     expect(data.message).toContain("Tech Founder Briefing");
+    // Nothing is subscribed or scheduled: the route only forwards the address.
+    expect(data.message).toContain("Regular issues have not started yet");
+    expect(data.message).not.toMatch(/subscri/i);
     expect(data.newsletter.slug).toBe("tech-founder-briefing");
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
@@ -103,6 +106,22 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(loggedStr).toContain('"newsletterSlug":"tech-founder-briefing"');
   });
 
+  it("says nothing was recorded when no webhook is set outside production", async () => {
+    (process.env as Record<string, string | undefined>).NODE_ENV = "test";
+    delete process.env.VERCEL_ENV;
+    delete process.env.LEAD_WEBHOOK_URL;
+
+    const res = await POST(
+      makeRequest({ email: "operator@example.com", newsletterSlug: "tender-brief" }),
+    );
+
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.delivered).toBe(false);
+    expect(data.message).toContain("was not recorded");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("returns generic HTTP 502 when webhook responds with non-2xx status (5xx/4xx)", async () => {
     fetchMock.mockResolvedValueOnce(
       new Response("CRM Internal Server Error Sensitive Message", { status: 500 }),
@@ -118,7 +137,7 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(res.status).toBe(502);
     const data = await res.json();
     expect(data.success).toBe(false);
-    expect(data.error).toContain("Newsletter delivery failed");
+    expect(data.error).toContain("could not register your interest");
     // Ensure upstream sensitive details are not leaked to client
     expect(data.error).not.toContain("CRM Internal Server Error Sensitive Message");
 
@@ -143,7 +162,7 @@ describe("POST /api/newsletter/subscribe", () => {
     expect(res.status).toBe(502);
     const data = await res.json();
     expect(data.success).toBe(false);
-    expect(data.error).toContain("Newsletter delivery failed");
+    expect(data.error).toContain("could not register your interest");
     expect(data.error).not.toContain("ETIMEDOUT");
 
     // Verify log uses stable reason code without raw error object or email

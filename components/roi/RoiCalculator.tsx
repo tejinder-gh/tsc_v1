@@ -110,8 +110,8 @@ export function RoiCalculator() {
             Calculate your organizational efficiency and payback timeline.
           </h3>
           <p className="text-xs sm:text-sm text-[var(--tsc-muted)] max-w-xl">
-            Conservative deterministic modeling based on 50 working weeks/year and a verified 75%
-            reduction in routine clerical, booking, and administrative workflows.
+            A simple estimate based on 50 working weeks/year and an assumed 75% reduction in routine
+            clerical, booking, and administrative workflows.
           </p>
         </div>
 

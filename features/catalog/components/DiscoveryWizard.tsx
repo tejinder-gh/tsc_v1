@@ -19,12 +19,12 @@ const GOAL_SHORTCUTS = [
   {
     id: "stay-informed",
     label: "Stay Ahead on AI & Tech Shifts",
-    subtext: "Curated weekly briefings on applied models, architecture playbooks, and case studies",
+    subtext: "A planned weekly briefing on applied models and architecture playbooks",
   },
   {
     id: "find-opportunities",
     label: "Find Off-Market Deals & Tenders",
-    subtext: "Monitored deal registries, bankruptcy filings, and municipal contract RFPs",
+    subtext: "Planned briefings on business listings, bankruptcy notices, and municipal RFPs",
   },
 ];
 

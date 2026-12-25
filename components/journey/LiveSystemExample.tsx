@@ -98,7 +98,7 @@ export function LiveSystemExample() {
               aria-hidden="true"
             />
             <span className="font-semibold text-white tracking-widest text-[11px]">
-              OBSERVED SYSTEM
+              SIMULATED EXAMPLE
             </span>
           </div>
 

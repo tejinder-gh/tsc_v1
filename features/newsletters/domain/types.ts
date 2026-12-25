@@ -57,7 +57,11 @@ export interface Newsletter {
   sourceInputs: string[];
   status: NewsletterStatus;
   visibility: NewsletterVisibility;
-  subscriberCount: number;
+  /**
+   * Operator dashboard only, and only from a real measurement. Leave unset when not measured.
+   * Never render it on a public page (see __tests__/public-claims.test.tsx).
+   */
+  subscriberCount?: number;
   sampleIssueSnippet?: string;
   lastPublishedAt?: string;
   nextScheduledAt?: string;

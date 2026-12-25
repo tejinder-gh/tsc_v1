@@ -31,8 +31,8 @@ export function adaptNewsletter(newsletter: Newsletter): NewsletterOffering {
 
     status: newsletter.status,
     visibility: newsletter.visibility,
-    commerceStatus: newsletter.subscriptionModel === "free" ? "free" : "purchasable",
-    fulfillmentReadiness: "operational",
+    commerceStatus: "waitlist",
+    fulfillmentReadiness: "planned",
     featured: true,
     priority: 20,
 
@@ -59,7 +59,7 @@ export function adaptNewsletter(newsletter: Newsletter): NewsletterOffering {
     billingCadence: newsletter.cadence === "daily" ? "weekly" : "monthly",
 
     cta: {
-      label: newsletter.ctaText || "Subscribe Free",
+      label: newsletter.ctaText || "Read Sample",
       href: `/newsletters/${newsletter.slug}`,
       type: "subscribe",
     },
@@ -73,7 +73,6 @@ export function adaptNewsletter(newsletter: Newsletter): NewsletterOffering {
     newsletterId: newsletter.id,
     generationMode: newsletter.generationMode,
     cadence: mapCadence(newsletter.cadence),
-    subscriberCount: newsletter.subscriberCount,
     latestIssueTitle: latestIssue?.title,
     latestIssueDate: latestIssue?.publishedAt,
   };

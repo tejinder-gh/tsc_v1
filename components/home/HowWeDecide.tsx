@@ -195,7 +195,7 @@ export function HowWeDecide() {
                       {/* In Practice Scenario */}
                       <div className="rounded-[6px] border border-[var(--tsc-line)] bg-[var(--tsc-surface)] p-3 text-xs leading-relaxed">
                         <span className="font-mono text-[10px] font-bold text-[var(--tsc-muted)] uppercase tracking-wider block mb-1">
-                          IN PRACTICE &middot; REAL OPERATING SCENARIO
+                          IN PRACTICE &middot; EXAMPLE SCENARIO
                         </span>
                         <p className="text-[var(--tsc-ink)]">{principle.inPractice}</p>
                       </div>

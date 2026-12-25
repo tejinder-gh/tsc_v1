@@ -61,7 +61,10 @@ export default async function NewsletterDetailPage({ params }: Props) {
     metadataItems.push({ label: "AUDIENCE", value: newsletter.audience });
   }
   if (newsletter.cadence) {
-    metadataItems.push({ label: "CADENCE", value: `${newsletter.cadence} delivery` });
+    metadataItems.push({
+      label: "PLANNED CADENCE",
+      value: `${newsletter.cadence}, not being sent yet`,
+    });
   }
   if (newsletter.priceDisplay) {
     metadataItems.push({ label: "ACCESS", value: newsletter.priceDisplay });
@@ -73,7 +76,7 @@ export default async function NewsletterDetailPage({ params }: Props) {
 
       {/* Hero Section */}
       <EditorialHero
-        eyebrow="BRIEFING SPECIFICATION"
+        eyebrow="PLANNED BRIEFING"
         headline={newsletter.name}
         supportingCopy={`${newsletter.tagline} ${newsletter.description}`}
         breadcrumbs={[
@@ -83,7 +86,7 @@ export default async function NewsletterDetailPage({ params }: Props) {
         ]}
         metadata={metadataItems}
         primaryAction={{
-          label: "Subscribe below ↓",
+          label: "Register interest ↓",
           href: "#subscribe",
         }}
         secondaryAction={{
@@ -94,35 +97,34 @@ export default async function NewsletterDetailPage({ params }: Props) {
 
       <div className="mx-auto max-w-[1440px] px-6 lg:px-16 py-14 sm:py-20 font-geist">
         <div className="space-y-20">
-          {/* Subscription Section */}
+          {/* Interest Section */}
           <section
             id="subscribe"
             aria-labelledby="subscribe-heading"
             className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start"
           >
             <div className="lg:col-span-4 space-y-3 lg:sticky lg:top-28 lg:self-start">
-              <PageEyebrow>01 / SUBSCRIPTION DISPATCH</PageEyebrow>
+              <PageEyebrow>01 / REGISTER INTEREST</PageEyebrow>
               <h2
                 id="subscribe-heading"
                 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--tsc-ink)]"
               >
-                Receive {newsletter.name}
+                Want {newsletter.name}?
               </h2>
               <p className="text-sm sm:text-base text-[var(--tsc-muted)] leading-relaxed">
-                Direct email delivery{" "}
-                {newsletter.cadence ? `every ${newsletter.cadence}` : "on publication"}. No
-                promotions, zero marketing sponsored content.
+                This {newsletter.cadence} briefing is planned and not being sent yet. Leave your
+                email to register your interest.
               </p>
             </div>
 
             <div className="lg:col-span-8">
               <div className="p-7 sm:p-8 rounded-[8px] border border-[var(--tsc-line)] bg-white shadow-[var(--shadow-warm-xs)] space-y-4">
                 <span className="font-mono text-xs font-semibold text-[var(--tsc-muted)] uppercase tracking-wider block">
-                  DELIVERY PREFERENCES
+                  YOUR EMAIL
                 </span>
                 <NewsletterSubscribeForm
                   newsletterSlug={newsletter.slug}
-                  buttonLabel="Subscribe to briefing"
+                  newsletterName={newsletter.name}
                   sourceContext={`newsletter-detail-${newsletter.slug}`}
                 />
               </div>
@@ -137,11 +139,11 @@ export default async function NewsletterDetailPage({ params }: Props) {
           >
             <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-28 lg:self-start">
               <div className="space-y-2">
-                <PageEyebrow>02 / FEATURED EDITION</PageEyebrow>
+                <PageEyebrow>02 / SAMPLE ISSUE</PageEyebrow>
                 {latestIssue && (
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--tsc-muted)]">
-                      {latestIssue.isSample ? "SAMPLE EDITION" : "FEATURED ISSUE"} · ISSUE #
+                      {latestIssue.isSample ? "SAMPLE, NOT SENT" : "LATEST ISSUE"} · ISSUE #
                       {latestIssue.issueNumber}
                     </span>
                     {latestIssue.publishedAt && (
@@ -194,7 +196,7 @@ export default async function NewsletterDetailPage({ params }: Props) {
                 </div>
               ) : (
                 <div className="p-8 rounded-[8px] border border-[var(--tsc-line)] bg-white text-center text-sm font-mono text-[var(--tsc-muted)]">
-                  Initial edition currently in editorial compilation.
+                  No sample issue yet.
                 </div>
               )}
             </div>
@@ -207,15 +209,15 @@ export default async function NewsletterDetailPage({ params }: Props) {
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start pt-16 border-t border-[var(--tsc-line)]"
             >
               <div className="lg:col-span-4 space-y-2 lg:sticky lg:top-28 lg:self-start">
-                <PageEyebrow>03 / METHODOLOGY &amp; SOURCES</PageEyebrow>
+                <PageEyebrow>03 / PLANNED SOURCES</PageEyebrow>
                 <h3
                   id="sources-heading"
                   className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--tsc-ink)]"
                 >
-                  Verified ingestion sources
+                  Sources we plan to use
                 </h3>
                 <p className="text-sm text-[var(--tsc-muted)] leading-relaxed">
-                  Inputs monitored, parsed, and filtered before each editorial edition:
+                  We are not collecting from these yet. This is where we plan to look:
                 </p>
               </div>
 
